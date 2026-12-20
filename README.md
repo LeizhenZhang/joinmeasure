@@ -88,3 +88,5 @@ Python and pandas versions and measured audit time and memory.
 
 Licensed under the MIT License. See [LICENSE](LICENSE). No remote publication has been
 performed for this local release.
+
+Source: https://github.com/LeizhenZhang/joinmeasure
