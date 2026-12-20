@@ -8,4 +8,4 @@ The large-input audit measurement is in tmp/large-prediction.json. Its traced me
 
 Other Python interpreters, composite keys, noninteger measures and non-pandas backends were not exercised.
 
-License selection and remote publication remain pending. No GitHub repository was created and no package was uploaded.
+The maintainer selected MIT. Remote publication remains pending. No GitHub repository was created and no package was uploaded.

@@ -86,5 +86,5 @@ modes. A separate 50,000-row-per-side test predicts 2,500,000,000 output rows
 while making a real merge an error. See the local validation report for tested
 Python and pandas versions and measured audit time and memory.
 
-License selection is pending maintainer review. No remote publication has been
+Licensed under the MIT License. See [LICENSE](LICENSE). No remote publication has been
 performed for this local release.

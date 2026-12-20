@@ -7,6 +7,8 @@ name = "joinmeasure"
 dynamic = ["version"]
 description = "Quantify per-key duplication and loss before a pandas equality join"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{name = "Leizhen Zhang"}]
 dependencies = ["pandas>=2,<4"]
@@ -26,3 +28,7 @@ testpaths = ["tests"]
 [tool.ruff]
 target-version = "py310"
 line-length = 100
+
+[project.urls]
+Source = "https://github.com/LeizhenZhang/joinmeasure"
+Issues = "https://github.com/LeizhenZhang/joinmeasure/issues"
