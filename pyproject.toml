@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "joinmeasure"
+dynamic = ["version"]
+description = "Quantify per-key duplication and loss before a pandas equality join"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{name = "Leizhen Zhang"}]
+dependencies = ["pandas>=2,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "build", "twine", "ruff"]
+
+[tool.hatch.version]
+path = "src/joinmeasure/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/joinmeasure"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
