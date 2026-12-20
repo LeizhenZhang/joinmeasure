@@ -32,3 +32,5 @@ line-length = 100
 [project.urls]
 Source = "https://github.com/LeizhenZhang/joinmeasure"
 Issues = "https://github.com/LeizhenZhang/joinmeasure/issues"
+Documentation = "https://leizhenzhang.github.io/joinmeasure/"
+Changelog = "https://github.com/LeizhenZhang/joinmeasure/blob/main/CHANGELOG.md"

@@ -1,20 +1,46 @@
 # joinmeasure
 
-Quantify per-key duplication and loss before a pandas equality join. The audit
-keeps duplicated and dropped amounts separate, including when their net effect
-cancels. It leaves both input tables unchanged and never creates the expanded
-join result.
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/LeizhenZhang/joinmeasure/main/docs/assets/banner-mobile.svg">
+  <img src="https://raw.githubusercontent.com/LeizhenZhang/joinmeasure/main/docs/assets/banner.svg" alt="joinmeasure: See what a join will duplicate or lose.">
+</picture>
+
+[![Documentation Status](https://github.com/LeizhenZhang/joinmeasure/actions/workflows/docs.yml/badge.svg)](https://leizhenzhang.github.io/joinmeasure/) [![Tests](https://github.com/LeizhenZhang/joinmeasure/actions/workflows/test.yml/badge.svg)](https://github.com/LeizhenZhang/joinmeasure/actions/workflows/test.yml) [![PyPI version](https://img.shields.io/pypi/v/joinmeasure?color=0369a1)](https://pypi.org/project/joinmeasure/) [![Python requirement](https://img.shields.io/badge/Python-%3E%3D3.10-3776AB?logo=python&logoColor=white)](https://github.com/LeizhenZhang/joinmeasure/blob/main/pyproject.toml) [![License](https://img.shields.io/github/license/LeizhenZhang/joinmeasure)](https://github.com/LeizhenZhang/joinmeasure/blob/main/LICENSE)
+
+[![Release History](https://img.shields.io/badge/%E2%9C%8D%EF%B8%8F_Release_History%21--None.svg?style=social&logo=github)](https://github.com/LeizhenZhang/joinmeasure/releases) [![GitHub stars](https://img.shields.io/github/stars/LeizhenZhang/joinmeasure?style=social)](https://github.com/LeizhenZhang/joinmeasure/stargazers)
+
+[Documentation](https://leizhenzhang.github.io/joinmeasure/) · [Quick start](#quick-start) · [User guide](https://leizhenzhang.github.io/joinmeasure/guide/) · [API reference](https://leizhenzhang.github.io/joinmeasure/reference/) · [Examples](https://leizhenzhang.github.io/joinmeasure/examples/) · [Release history](https://github.com/LeizhenZhang/joinmeasure/releases)
+
+Quantify per-key duplication and loss before a pandas equality join.
+
+## What it does
+
+- Audit additive measures before a pandas join.
+- Keep duplication and omission visible separately.
+- Predict expanded row counts without materializing them.
+
+## Install
+
+```sh
+python -m pip install joinmeasure==0.1.0
+```
+
+Python >=3.10 is declared by the package metadata. See [validation](https://leizhenzhang.github.io/joinmeasure/validation/) for the interpreters and integrations actually tested.
+
+## Quick start
 
 ```python
 import json
+
 import pandas as pd
+
 from joinmeasure import audit_join
 
 orders = pd.DataFrame({"order_id": ["A", "B"], "amount": [100, 20]})
 tags = pd.DataFrame({"order_id": ["A", "A"], "tag": ["VIP", "Premium"]})
 report = audit_join(orders, tags, on="order_id", how="inner", measures=["amount"])
 print(report)
-assert report.expected_rows == 2
+assert report.input_rows == report.expected_rows == 2
 assert report.extra_rows == report.dropped_rows == 1
 assert report.measures["amount"].before == 120
 assert report.measures["amount"].after == 200
@@ -22,71 +48,40 @@ assert report.measures["amount"].net_delta == 80
 assert report.measures["amount"].duplicated_abs == 100
 assert report.measures["amount"].dropped_abs == 20
 assert json.loads(report.to_json())["expected_rows"] == 2
+assert len(report.to_dataframe()) == 2
 ```
 
-The report shows duplicated amount +100, dropped amount -20 and net difference
-+80. With amounts 100 and 100, the net difference is zero while the same rows
-are still duplicated and dropped.
+An executable version is available in `examples/orders.py`.
 
-## Local installation
+## How it works
 
-This is a local development release. Build and install its wheel:
+<picture>
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/LeizhenZhang/joinmeasure/main/docs/assets/workflow-mobile.svg">
+  <img src="https://raw.githubusercontent.com/LeizhenZhang/joinmeasure/main/docs/assets/workflow.svg" alt="joinmeasure workflow">
+</picture>
 
-```sh
-python -m pip install build
-python -m build
-python -m pip install dist/joinmeasure-0.1.0-py3-none-any.whl
-```
+## Documentation
 
-## API and supported inputs
+| Start here | What you will find |
+|---|---|
+| [Getting started](https://leizhenzhang.github.io/joinmeasure/getting-started/) | Installation, first run and environment requirements |
+| [User guide](https://leizhenzhang.github.io/joinmeasure/guide/) | Project-specific behavior, options and supported inputs |
+| [API and CLI reference](https://leizhenzhang.github.io/joinmeasure/reference/) | Source-derived interfaces and command entry points |
+| [Examples](https://leizhenzhang.github.io/joinmeasure/examples/) | Runnable examples and configuration recipes |
+| [Validation and limits](https://leizhenzhang.github.io/joinmeasure/validation/) | Actual checks and compatibility boundaries |
+| [Troubleshooting](https://leizhenzhang.github.io/joinmeasure/troubleshooting/) | Common failure states and what to inspect |
+| [Release history](https://github.com/LeizhenZhang/joinmeasure/blob/main/CHANGELOG.md) | Published version history and unreleased changes |
 
-`audit_join(left, right, *, on, measures, how="inner", null_keys="match")` accepts
-pandas DataFrames with one shared string or integer key column and one or more
-left-side integer measure columns. Use integer minor units for money. Measures
-cannot contain missing values, booleans, floats or numeric strings. Duplicate
-column names, repeated measures and mixed string/integer key types are rejected.
-Totals use Python integers to avoid fixed-width integer overflow.
+## Release status
 
-`how` supports `inner` and `left`. With `null_keys="match"`, missing keys match
-one another, following pandas' equality-join behavior. `null_keys="error"`
-rejects missing keys in either table. Categorical, datetime and composite keys
-are outside this release's supported contract. Null integer keys can use pandas'
-nullable `Int64` dtype to preserve integer key values.
+Current PyPI release: **0.1.0**. Install from PyPI with the command above.
 
-The report contains predicted row counts, unmatched left rows and a
-`MeasureSummary` for each measure. `duplicated_delta` and `dropped_delta` are
-signed changes. Their `*_abs` counterparts sum the absolute contributions of
-individual affected left rows, so opposite amounts within one key remain visible.
+Documentation follows the current `main` branch. Version-tagged source is available from [GitHub Releases](https://github.com/LeizhenZhang/joinmeasure/releases).
 
-`report.to_dict()` and `report.to_json()` include summary and details with native
-JSON numbers and nulls. `report.to_dataframe()` gives one row per left key and
-measure. Details sort by duplicated-plus-dropped absolute impact, then first left
-key appearance, then declared measure order. Keys never need to be compared with
-one another for sorting. `report.assert_preserved()` raises
-`JoinPreservationError` whenever a left row would be counted zero or multiple
-times, including zero-amount rows.
+## Contributing
 
-When the business rule requires a unique right key, pandas'
-`merge(validate="m:1")` can enforce it directly. This report supports cases where
-repeated matching is permitted and its amount or weight impact needs inspection.
-Means, ratios and distinct counts need separate analysis.
+See [CONTRIBUTING.md](https://github.com/LeizhenZhang/joinmeasure/blob/main/CONTRIBUTING.md) for local checks, documentation builds and issue guidance.
 
-## Development
+## License
 
-```sh
-python -m pip install -e '.[dev]'
-python -m pytest -q
-ruff check src tests examples
-python examples/orders.py
-python examples/benchmark_weights.py
-```
-
-The suite compares actual joins for 500 seeded table pairs across two join
-modes. A separate 50,000-row-per-side test predicts 2,500,000,000 output rows
-while making a real merge an error. See the local validation report for tested
-Python and pandas versions and measured audit time and memory.
-
-Licensed under the MIT License. See [LICENSE](LICENSE). No remote publication has been
-performed for this local release.
-
-Source: https://github.com/LeizhenZhang/joinmeasure
+[MIT License](https://github.com/LeizhenZhang/joinmeasure/blob/main/LICENSE). Copyright (c) 2026 Leizhen Zhang.
